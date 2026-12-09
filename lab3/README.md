@@ -2,7 +2,7 @@
 
 В локальном кластере Minikube развёрнут Nextcloud с PostgreSQL. Вход под учётной записью администратора проверен через браузер и API. При пересоздании PostgreSQL без постоянного тома число таблиц в тестовой базе изменилось **с 131 до 0**. Ниже приведены команды запуска и результаты эксперимента.
 
-[Главная страница Nextcloud после входа](https://github.com/Grigorii-z/lab3-kubernetes/blob/041adacc8a1d5a947028a33cd768ec2a6f0d5b1d/screenshots/03-nextcloud-dashboard.png) · Скриншот доступен участникам приватного репозитория.
+<img width="3042" height="1780" alt="image" src="https://github.com/user-attachments/assets/1f368a8c-75ef-4880-a80c-d4f1139dc0a5" />
 
 ## Как связаны компоненты
 
@@ -62,7 +62,8 @@ k exec deployment/postgres -- sh -c 'pg_isready -h postgres-service -U "$POSTGRE
 
 Перед следующим шагом дождаться `accepting connections`. Если база ещё инициализируется, повторить последнюю команду.
 
-[ConfigMap с одним ключом и Secret с двумя ключами PostgreSQL](https://github.com/Grigorii-z/lab3-kubernetes/blob/041adacc8a1d5a947028a33cd768ec2a6f0d5b1d/screenshots/02-postgres-config.png) · Скриншот доступен участникам приватного репозитория.
+<img width="868" height="234" alt="image" src="https://github.com/user-attachments/assets/fce1e969-3906-4b28-bb42-ecbe94f01670" />
+
 
 ### 4. Запуск Nextcloud
 
