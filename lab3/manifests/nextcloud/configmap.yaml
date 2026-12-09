@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: nextcloud-configmap
+  labels:
+    app: nextcloud
+
+data:
+  POSTGRES_HOST: "postgres-service"
+  NEXTCLOUD_ADMIN_USER: "grigorii"
+  NEXTCLOUD_TRUSTED_DOMAINS: "127.0.0.1 localhost"
+  NEXTCLOUD_UPDATE: "1"
+  ALLOW_EMPTY_PASSWORD: "no"

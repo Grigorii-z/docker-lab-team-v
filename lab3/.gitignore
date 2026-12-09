@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+*.local.yml
+*.local.yaml
+*.local.env
+secrets.local/
+kubeconfig
+.kube/

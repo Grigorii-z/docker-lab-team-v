@@ -6,3 +6,4 @@
 |---|---|---|
 | ЛР 1 | Dockerfile | [`lab1/`](lab1/) |
 | ЛР 2 | Docker Compose | [`lab2/`](lab2/) |
+| ЛР 3 | Kubernetes | [`lab3/`](lab3/) |
