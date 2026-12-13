@@ -1,0 +1,7 @@
+JupyterLab + PostgreSQL  |  Team V
+
+kubectl -n {{ .Release.Namespace }} port-forward svc/{{ .Release.Name }}-jupyter 8081:8888
+http://127.0.0.1:8081/lab/tree/postgres.ipynb
+
+Secret: {{ .Release.Name }}-jupyter-secret (JUPYTER_TOKEN)
+Use the same kubeconfig and context as Helm.

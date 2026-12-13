@@ -1,0 +1,9 @@
+*.local.yaml
+kubeconfig
+.DS_Store
+
+# В отчёте используются обрезанные копии из screenshots/cropped/.
+/screenshots/05a-connection.png
+/screenshots/05b-insert.png
+/screenshots/05c-select.png
+/screenshots/05d-persistence.png

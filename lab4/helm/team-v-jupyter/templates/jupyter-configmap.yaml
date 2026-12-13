@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-jupyter
+  labels:
+    {{- include "lab4.labels" (dict "root" . "component" "jupyter") | nindent 4 }}
+data:
+  PGHOST: {{ .Release.Name }}-postgres
+  PGUSER: notebook
+  PGDATABASE: {{ .Values.postgres.database | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-notebook
+  labels:
+    {{- include "lab4.labels" (dict "root" . "component" "jupyter") | nindent 4 }}
+data:
+  postgres.ipynb: |
+    {{- .Files.Get "files/postgres.ipynb" | nindent 4 }}

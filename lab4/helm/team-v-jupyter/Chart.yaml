@@ -1,0 +1,6 @@
+apiVersion: v2
+name: team-v-jupyter
+description: ЛР 4. JupyterLab и PostgreSQL в Kubernetes
+type: application
+version: 0.3.0
+appVersion: "4.4.10"

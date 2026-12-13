@@ -1,0 +1,90 @@
+{{- $ctx := dict "root" . "component" "jupyter" -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-jupyter
+  labels:
+    {{- include "lab4.labels" $ctx | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "lab4.selector" $ctx | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "lab4.labels" $ctx | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      initContainers:
+        - name: workspace-init
+          image: {{ .Values.jupyter.image | quote }}
+          imagePullPolicy: {{ .Values.jupyter.imagePullPolicy }}
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              if [ -f /work/postgres.ipynb ]; then
+                echo "Keeping existing postgres.ipynb"
+              else
+                cp /demo/postgres.ipynb /work/postgres.ipynb
+                echo "Created postgres.ipynb"
+              fi
+          volumeMounts:
+            - name: demo
+              mountPath: /demo
+              readOnly: true
+            - name: notebooks
+              mountPath: /work
+      containers:
+        - name: jupyter
+          image: {{ .Values.jupyter.image | quote }}
+          imagePullPolicy: {{ .Values.jupyter.imagePullPolicy }}
+          args: ["jupyter", "lab", "--ip=0.0.0.0", "--no-browser", "--ServerApp.show_banner=False"]
+          ports:
+            - containerPort: 8888
+          resources:
+            {{- toYaml .Values.jupyter.resources | nindent 12 }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-jupyter
+            - secretRef:
+                name: {{ .Release.Name }}-jupyter-secret
+          volumeMounts:
+            - name: notebooks
+              mountPath: /home/jovyan/work
+          startupProbe:
+            tcpSocket:
+              port: 8888
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket:
+              port: 8888
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /login
+              port: 8888
+              httpHeaders:
+                - name: Host
+                  value: localhost
+            periodSeconds: 5
+            timeoutSeconds: 3
+      volumes:
+        - name: notebooks
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-jupyter
+        - name: demo
+          configMap:
+            name: {{ .Release.Name }}-notebook
+            items:
+              - key: postgres.ipynb
+                path: postgres.ipynb

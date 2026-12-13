@@ -1,0 +1,23 @@
+jupyter:
+  image: team-v-jupyter:lab4-db
+  imagePullPolicy: Never
+  storage: 1Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 192Mi
+    limits:
+      cpu: 500m
+      memory: 768Mi
+
+postgres:
+  image: postgres:16-alpine
+  database: lab4
+  storage: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi

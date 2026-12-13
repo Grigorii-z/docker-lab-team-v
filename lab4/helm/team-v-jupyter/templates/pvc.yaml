@@ -1,0 +1,14 @@
+{{- range $name := list "jupyter" "postgres" }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $.Release.Name }}-{{ $name }}
+  labels:
+    {{- include "lab4.labels" (dict "root" $ "component" $name) | nindent 4 }}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ (index $.Values $name).storage | quote }}
+{{- end }}
