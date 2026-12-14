@@ -11,9 +11,9 @@
 | Компонент | Настройки | Запуск и сеть |
 | --- | --- | --- |
 | PostgreSQL 14 | [ConfigMap](manifests/postgres/configmap.yaml) задаёт `POSTGRES_DB=nextcloud`. [Secret](manifests/postgres/secret.example.yaml) содержит `POSTGRES_USER` и `POSTGRES_PASSWORD`. | [Deployment](manifests/postgres/deployment.yaml) запускает одну реплику. [Service](manifests/postgres/service.yaml) типа `ClusterIP` доступен внутри кластера. |
-| Nextcloud | [ConfigMap](manifests/nextcloud/configmap.yaml) задаёт адрес базы, имя администратора, доверенные домены и параметры запуска. [Secret](manifests/nextcloud/secret.example.yaml) содержит пароль администратора. | [Deployment](manifests/nextcloud/deployment.yaml) получает все четыре источника через `envFrom`. [Service](manifests/nextcloud/service.yaml) типа `NodePort` открывает веб-интерфейс. |
+| Nextcloud | [ConfigMap](manifests/nextcloud/configmap.yaml) задаёт адрес и имя базы, имя администратора, доверенные домены и параметры запуска. [Secret](manifests/nextcloud/secret.example.yaml) содержит логин и пароль для подключения к PostgreSQL и отдельный пароль администратора Nextcloud. | [Deployment](manifests/nextcloud/deployment.yaml) получает переменные через `envFrom` из `nextcloud-configmap` и `nextcloud-secret`. [Service](manifests/nextcloud/service.yaml) типа `NodePort` открывает веб-интерфейс. |
 
-Был выбран `ClusterIP`, поскольку к БД подключается только Nextcloud внутри кластера. Имя базы и учётные данные оба приложения получают из одних и тех же объектов.
+Был выбран `ClusterIP`, поскольку к БД подключается только Nextcloud внутри кластера. У каждого приложения свои ConfigMap и Secret. Значение `POSTGRES_DB` в обеих ConfigMap совпадает. При смене учётных данных PostgreSQL соответствующие значения нужно обновить в обоих Secret.
 
 ## Запуск с нуля
 
@@ -45,7 +45,7 @@ cp -n manifests/postgres/secret.example.yaml manifests/postgres/secret.local.yam
 cp -n manifests/nextcloud/secret.example.yaml manifests/nextcloud/secret.local.yaml
 ```
 
-В двух файлах `secret.local.yaml` заменить все `change_me`. Для PostgreSQL указать имя пользователя и пароль, для Nextcloud — отдельный пароль администратора. Флаг `-n` сохраняет уже существующие файлы. Локальные секреты исключены из Git через [.gitignore](.gitignore).
+В `manifests/postgres/secret.local.yaml` задать `POSTGRES_USER` и `POSTGRES_PASSWORD`. В `manifests/nextcloud/secret.local.yaml` указать те же два ключа с теми же значениями и отдельный `NEXTCLOUD_ADMIN_PASSWORD`. Если локальный Secret Nextcloud уже существует, `cp -n` его сохранит. В этом случае добавить в его `stringData` оба ключа PostgreSQL, сохранив текущий пароль администратора. Локальные секреты исключены из Git через [.gitignore](.gitignore).
 
 
 
