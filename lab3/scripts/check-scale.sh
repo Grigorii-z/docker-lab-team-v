@@ -10,11 +10,16 @@ echo "Временный namespace: $ns"
 trap 'kubectl --context=minikube delete namespace "$ns" --wait=false' EXIT
 k() { kubectl --context=minikube -n "$ns" "$@"; }
 
-# Независимые пароли. В аргументах команд и в выводе их нет.
-printf 'POSTGRES_USER=labuser\nPOSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" |
+# Оба приложения подключаются к одной БД, каждое читает свой Secret.
+db_password=$(openssl rand -hex 24)
+db_credentials() { printf 'POSTGRES_USER=labuser\nPOSTGRES_PASSWORD=%s\n' "$db_password"; }
+db_credentials |
   k create secret generic postgres-secret --from-env-file=/dev/stdin
-printf 'NEXTCLOUD_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 24)" |
-  k create secret generic nextcloud-secret --from-env-file=/dev/stdin
+{
+  db_credentials
+  printf 'NEXTCLOUD_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 24)"
+} | k create secret generic nextcloud-secret --from-env-file=/dev/stdin
+unset db_password
 
 deploy() {
   local dir="manifests/$1"

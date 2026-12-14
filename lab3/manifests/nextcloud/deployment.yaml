@@ -37,10 +37,6 @@ spec:
 
           envFrom:
             - configMapRef:
-                name: postgres-configmap
-            - secretRef:
-                name: postgres-secret
-            - configMapRef:
                 name: nextcloud-configmap
             - secretRef:
                 name: nextcloud-secret
